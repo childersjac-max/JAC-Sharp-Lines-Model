@@ -33,3 +33,32 @@ If this still returns `Element did not load in time`, inspect `pageSummary`,
 `consoleMessages`, `cookieNames`, and `debugImage`. The most common causes are
 expired cookies, a changed balance selector, a geolocation prompt that was not
 accepted by the browser context, or an interstitial page before the account UI.
+
+## Caesars balance debug helper
+
+`caesars-balance-debug.js` follows the same pattern for Caesars. The FullStory
+URL from the network tab is analytics metadata, not login state, so the helper
+parses it for diagnostics but does not treat it as authentication.
+
+Pass actual Caesars cookies and localStorage values separately:
+
+```bash
+export CAESARS_COOKIES_JSON='[{"name":"cookie-name","value":"cookie-value","domain":".caesars.com"}]'
+export CAESARS_LOCAL_STORAGE_JSON='{"local-storage-key":"local-storage-value"}'
+export CAESARS_FULLSTORY_URL='https://rs.fullstory.com/rec/bundle/v2?...'
+```
+
+Then call the default export from your Puppeteer runner:
+
+```js
+import getCaesarsBalance from './caesars-balance-debug.js';
+
+const result = await getCaesarsBalance({ page });
+console.log(result);
+```
+
+For n8n, pass the same values in the node `context` or inline function
+arguments instead of committing them to source control. If the only data you
+have is the FullStory request URL, expect the page to load as logged out; copy
+the real Caesars cookies and localStorage entries for `www.caesars.com` from
+DevTools instead.
